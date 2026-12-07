@@ -5,7 +5,9 @@ models running on local hardware. Study 02, this site, covers a DGX Spark (GB10,
 in a friend's lab. Study 01, *Fifty hours with uncensored local models*, is published
 separately at <https://gioguarin.github.io/fifty-hours/> and is unchanged.
 
-- `index.html` — overview, headline comparison, link to Study 01
+- `index.html` — overview: the ladder, what improved, at-a-glance scoreboard
+- `study-01/index.html` — the Fifty Hours article, merged unchanged
+- `data.html` — every score in one table, with a CSV
 - `throughput.html` — decode, prefill, TTFT, concurrency
 - `security.html` — 14-task authorized-CTF evaluation
 - `method.html` — protocol, caveats, reproduction notes

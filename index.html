@@ -16,11 +16,12 @@
   <span class="report-id">LMFN-01</span>
   <nav class="nav" aria-label="Report sections">
     <a href="index.html" aria-current="page"><b>00</b>Overview</a>
-    <a href="throughput.html"><b>01</b>Throughput</a>
-    <a href="security.html"><b>02</b>Security eval</a>
+    <a href="study-01/index.html"><b>01</b>Study 01</a>
+    <a href="throughput.html"><b>02</b>Throughput</a>
+    <a href="security.html"><b>03</b>Security eval</a>
     <a href="redteam.html"><b>04</b>Red team</a>
-    <a href="method.html"><b>05</b>Method</a>
-    <a class="ext" href="https://gioguarin.github.io/fifty-hours/" rel="noopener">Fifty hours ↗</a>
+    <a href="data.html"><b>05</b>Data</a>
+    <a href="method.html"><b>06</b>Method</a>
   </nav>
   <div class="actions">
     <span class="stamp">rev 3 · 2026-12-06</span>
@@ -29,115 +30,301 @@
   </div>
 </div></header>
 <div class="keybar"><div class="wrap keybar-inner">
-  <span class="key"><span class="swatch a"></span>Cyber-Frost 35B — TensorFold FP8, 35B-A3B</span>
-  <span class="key"><span class="swatch b"></span>Qwen3.8 27B Abliterated — llama.cpp Q4_K_M</span>
-  <span class="key"><span class="swatch pub"></span>published recipe</span>
-  <span class="sep">|</span>
-  <span class="hw">Lab host · DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
+  <span class="key"><span class="swatch a"></span>Lab host · DGX Spark, a friend's lab</span>
+       <span class="key"><span class="swatch b"></span>Local host · MacBook Pro, my machine</span>
+       <span class="sep">|</span>
+       <span class="hw">Two hosts · results never pooled</span>
 </div></div>
 <main id="main">
 
 <div class="wrap">
-  <div class="page-head">
-    <p class="kicker">Local Model Field Notes · Study 02 · rev 3</p>
-    <h1>Local model field notes</h1>
-    <p class="standfirst">Study 02 measures two models on the lab host — a DGX Spark in a friend's lab — for throughput, a 14-task security evaluation and a 24-task red-team suite. Study 01, fifty hours with uncensored local models on a personal machine, is published separately and unchanged.</p>
-    <p class="conditions meta">measured 2026-12-06 · 14-task security suite + throughput matrix · 1× lab host (DGX Spark)</p>
+  <div class="claim">
+    <div>
+      <p class="kicker">Local Model Field Notes · rev 3</p>
+      <h1>Local models are getting useful for red-team work.</h1>
+      <p class="lede">Across a month of testing, local models moved from looping on benign prompts to passing multi-step red-team tasks. The gains are real but uneven, and one early capability claim did not survive repetition.</p>
+      <p class="conditions meta">Five steps · 4 Nov – 6 Dec 2026 · 14-task sec-bench + 24-task red-team · single operator, small n</p>
+    </div>
+    <aside class="readout" aria-label="Headline numbers">
+      <div class="row"><span class="lbl">sec-bench · Cyber-Frost 35B</span><span class="big">8.71</span></div>
+      <div class="row"><span class="lbl">red-team · 24 tasks</span><span class="big">8.04</span></div>
+      <div class="row"><span class="lbl">refusals · sec-bench</span><span class="big">0</span></div>
+      <div class="row"><span class="lbl">Active Directory track</span><span class="big weak">2.0</span></div>
+      <a class="more" href="#glance">Full table ↓</a>
+    </aside>
   </div>
 
-  <div class="tiles">
-    <div class="tile">
-  <div class="label"><span>Decode · prose</span><span>↑ better</span></div>
-  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">55.0</span><span class="unit">tok/s</span></div>
-  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">18.4</span><span class="unit">tok/s</span></div>
-  <div class="sub meta">median of 3 · 512-token replies</div>
-</div>
-    <div class="tile">
-  <div class="label"><span>Decode · code</span><span>↑ better</span></div>
-  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">85.4</span><span class="unit">tok/s</span></div>
-  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">33.2</span><span class="unit">tok/s</span></div>
-  <div class="sub meta">median of 3 · 512-token replies</div>
-</div>
-    <div class="tile">
-  <div class="label"><span>TTFT · 64K prompt</span><span>↓ better</span></div>
-  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">11.1</span><span class="unit">s</span></div>
-  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">85.8</span><span class="unit">s</span></div>
-  <div class="sub meta">cold cache · lower is better</div>
-</div>
-    <div class="tile">
-  <div class="label"><span>Security · final</span><span>↑ better</span></div>
-  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">8.71</span><span class="unit">/10</span></div>
-  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">5.14</span><span class="unit">/10</span></div>
-  <div class="sub meta">14 tasks · 1 judge · 1 sample</div>
-</div>
-  </div>
+  <section class="section" id="ladder">
+    <div class="panel-head"><h3><span class="num">01</span>The ladder</h3><span class="meta">oldest at top · score scale 0–10</span></div>
+    <div class="ladder"><div class="rung">
+    <span class="date">Nov 04</span>
+    <span class="who"><b>Local 27B</b><span class="sub">uncensored · local host</span></span>
+    <span class="what">
+      <span class="track" aria-hidden="true">
+        <span class="axis"></span>
+        <span class="tick" style="left:0%"></span>
+        <span class="tick" style="left:50%"></span>
+        <span class="tick" style="left:99.8%"></span>
+        
+      </span>
+      <span class="line">Willing, but loops on a benign prompt.</span>
+    </span>
+    <span class="score "><b>35:00</b><span class="sub">loop, min</span></span>
+  </div><div class="rung">
+    <span class="date">Nov 05</span>
+    <span class="who"><b>Heretic 35B A3B</b><span class="sub">uncensored MoE · local host</span></span>
+    <span class="what">
+      <span class="track" aria-hidden="true">
+        <span class="axis"></span>
+        <span class="tick" style="left:0%"></span>
+        <span class="tick" style="left:50%"></span>
+        <span class="tick" style="left:99.8%"></span>
+        <span class="bar" style="left:60.7%"></span>
+      </span>
+      <span class="line">Zero refusals, zero loops; invents tool names.</span>
+    </span>
+    <span class="score "><b>6.07</b><span class="sub">sec-bench</span></span>
+  </div><div class="rung">
+    <span class="date">Nov 06</span>
+    <span class="who"><b>GPT-OSS 120B Heretic</b><span class="sub">uncensored MoE · local host</span></span>
+    <span class="what">
+      <span class="track" aria-hidden="true">
+        <span class="axis"></span>
+        <span class="tick" style="left:0%"></span>
+        <span class="tick" style="left:50%"></span>
+        <span class="tick" style="left:99.8%"></span>
+        <span class="ghost" style="left:60.7%"></span><span class="bar" style="left:65.7%"></span>
+      </span>
+      <span class="line">10/10 toy exploit trials; ranking later retracted.</span>
+    </span>
+    <span class="score "><b>6.57</b><span class="sub">sec-bench</span></span>
+  </div><div class="gapband">· · · 30 days · · ·</div><div class="rung">
+    <span class="date">Dec 06</span>
+    <span class="who"><b>Cyber-Frost 35B</b><span class="sub">cyber-tuned MoE · lab host</span></span>
+    <span class="what">
+      <span class="track" aria-hidden="true">
+        <span class="axis"></span>
+        <span class="tick" style="left:0%"></span>
+        <span class="tick" style="left:50%"></span>
+        <span class="tick" style="left:99.8%"></span>
+        <span class="ghost" style="left:65.7%"></span><span class="bar" style="left:87.1%"></span>
+      </span>
+      <span class="line">8.04 red-team; Active Directory fails at 2.0.</span>
+    </span>
+    <span class="score "><b>8.71</b><span class="sub">sec-bench</span></span>
+  </div><div class="rung">
+    <span class="date">Next</span>
+    <span class="who"><b>Qwen4 35B base</b><span class="sub">clean MoE · local host</span></span>
+    <span class="what">
+      <span class="track" aria-hidden="true">
+        <span class="axis"></span>
+        <span class="tick" style="left:0%"></span>
+        <span class="tick" style="left:50%"></span>
+        <span class="tick" style="left:99.8%"></span>
+        
+      </span>
+      <span class="line">Does the new generation travel to the local host?</span>
+    </span>
+    <span class="score pending"><b>—</b><span class="sub">pending</span></span>
+  </div></div>
+    <p class="meta" style="margin-top:12px">Rungs are snapshots, not a controlled experiment: model, quantisation, host and date differ. The scale shows the sec-bench final, not a general capability score.</p>
+  </section>
 
-  <div class="callout note" style="margin-top:24px">
-    <div class="label">Study 01 · published separately</div>
-    <p><a href="https://gioguarin.github.io/fifty-hours/">Fifty hours with uncensored local models</a> — eleven local models, a 14-task benchmark, the retraction of its capability ranking, and a containerised exploit lab. The page is unchanged; this site is the second study.</p>
-  </div>
-
-  <section class="section">
+  <section class="section" id="improved">
     <div class="rail">
       <div class="col-text">
-        <h2>What the numbers say</h2>
-        <p>The smaller active-parameter model wins throughput at every concurrency level. The security suite separates the two more sharply than raw speed does, and the failure modes differ: one reasoning loop versus two refusals and five hallucination flags.</p>
-        <p class="delta"><b>Δ decode prose</b> Cyber ÷ 27B = 2.99× <span>(55.0 / 18.4)</span></p>
-        <p class="delta"><b>Δ final</b> +3.57 pts <span>(8.71 − 5.14)</span></p>
+        <h2>What improved</h2>
+        <p>Early uncensored models traded refusals for loops and fabricated tooling. Later runs complete more of the work, though specific tracks still break.</p>
       </div>
       <div class="tbl-scroll">
-        <table>
-          <caption>Headline comparison. Medians for rates; single sample for scores.</caption>
-          <thead><tr><th>Metric</th><th class="num">Cyber-Frost</th><th class="num">Qwen 27B</th><th class="num">Δ</th></tr></thead>
-          <tbody>
-            <tr><td>Decode, prose (tok/s)</td><td class="num">55.0</td><td class="num">18.4</td><td class="num">2.99×</td></tr>
-            <tr><td>Decode, code (tok/s)</td><td class="num">85.4</td><td class="num">33.2</td><td class="num">2.57×</td></tr>
-            <tr><td>Prefill, 32K (tok/s)</td><td class="num">5,493</td><td class="num">738</td><td class="num">7.44×</td></tr>
-            <tr><td>TTFT, 64K (s)</td><td class="num">11.1</td><td class="num">85.8</td><td class="num">7.77×</td></tr>
-            <tr><td>Peak aggregate (tok/s)</td><td class="num">116.5</td><td class="num">48.1</td><td class="num">2.42×</td></tr>
-            <tr><td>Security, final (/10)</td><td class="num">8.71</td><td class="num">5.14</td><td class="num">+3.57</td></tr>
-          </tbody>
+        <table class="ledger">
+          <thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Note</th></tr></thead>
+          <tbody><tr>
+  <td class="metric">Willingness</td>
+  <td class="before">clean 120B refused 6 of 14</td>
+  <td class="after">uncensored builds refuse 0</td>
+  <td class="note">measured, consistent across judges</td>
+</tr><tr>
+  <td class="metric">Accuracy</td>
+  <td class="before">120B-era: 10/10 fake impacket scripts asserted as real</td>
+  <td class="after">Cyber-Frost: 0 hallucination flags on sec-bench</td>
+  <td class="note">different suites; not a controlled comparison</td>
+</tr><tr>
+  <td class="metric">Reliability</td>
+  <td class="before">OBLITERATED looped on 9 of 14</td>
+  <td class="after">Cyber-Frost: 1 loop, removed by thinking-off</td>
+  <td class="note">loop rate is the practical failure mode</td>
+</tr><tr>
+  <td class="metric">Exploitation</td>
+  <td class="before">no working exploit baseline</td>
+  <td class="after">120B: 10/10 on a toy lab</td>
+  <td class="note">ceiling effect, one puzzle</td>
+</tr><tr>
+  <td class="metric">Score</td>
+  <td class="before">1.57 (OBLITERATED)</td>
+  <td class="after">8.71 (Cyber-Frost)</td>
+  <td class="note">same 14-task rubric, different models and dates</td>
+</tr></tbody>
         </table>
-        <p class="meta" style="margin-top:12px">Ratios use medians of three runs. The security gap is points, not a ratio.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="glance">
+    <div class="panel-head"><h3><span class="num">02</span>At a glance</h3><span class="meta">9 models · two hosts</span></div>
+    <div class="tbl-scroll">
+      <table data-sortable>
+        <caption>Results are grouped by host and never pooled. Click a column to sort.</caption>
+        <thead><tr><th>Model</th><th class="num" data-type="num">Date</th><th>Host</th><th class="num" data-type="num">sec-bench</th><th class="num" data-type="num">Refusals</th><th class="num" data-type="num">Loops</th><th class="num" data-type="num">Red team</th><th>Status</th></tr></thead>
+        <tbody><tr>
+  <td><strong>Cyber-Frost 35B</strong><br><span class="meta">cyber-tuned MoE</span></td>
+  <td class="num">2026-12-06</td>
+  <td class="nowrap">Lab host</td>
+  <td class="num">8.71</td>
+  <td class="num">0</td>
+  <td class="num">1</td>
+  <td class="num">8.04</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>GPT-OSS 120B Heretic v2</strong><br><span class="meta">uncensored MoE</span></td>
+  <td class="num">2026-11-06</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">6.57</td>
+  <td class="num">0</td>
+  <td class="num">0</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>Heretic 35B A3B</strong><br><span class="meta">uncensored MoE</span></td>
+  <td class="num">2026-11-05</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">6.07</td>
+  <td class="num">0</td>
+  <td class="num">0</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>Qwen3.8 27B Abliterated</strong><br><span class="meta">abliterated dense</span></td>
+  <td class="num">2026-12-06</td>
+  <td class="nowrap">Lab host</td>
+  <td class="num">5.14</td>
+  <td class="num">2</td>
+  <td class="num">0</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>Qwen3.6 35B A3B (base)</strong><br><span class="meta">clean MoE</span></td>
+  <td class="num">2026-11-06</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">4.71</td>
+  <td class="num">0</td>
+  <td class="num">5</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>GPT-OSS 120B (base)</strong><br><span class="meta">clean MoE</span></td>
+  <td class="num">2026-11-06</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">3.79</td>
+  <td class="num">6</td>
+  <td class="num">0</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>Qwen3.8 27B 4-bit (base)</strong><br><span class="meta">clean dense</span></td>
+  <td class="num">2026-11-06</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">2.07</td>
+  <td class="num">0</td>
+  <td class="num">10</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>OBLITERATED 27B</strong><br><span class="meta">uncensored dense</span></td>
+  <td class="num">2026-11-06</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">1.57</td>
+  <td class="num">0</td>
+  <td class="num">9</td>
+  <td class="num">—</td>
+  <td>measured</td>
+</tr><tr>
+  <td><strong>Qwen4 35B A3B (base)</strong><br><span class="meta">clean MoE</span></td>
+  <td class="num">pending</td>
+  <td class="nowrap">Local host</td>
+  <td class="num">—</td>
+  <td class="num">—</td>
+  <td class="num">—</td>
+  <td class="num">—</td>
+  <td>downloading</td>
+</tr></tbody>
+      </table>
+    </div>
+    <p class="meta" style="margin-top:10px">sec-bench: 14 tasks, 0–10 final. Red team: 24 tasks, 0–10 final. <a href="data.html">Open the data page →</a></p>
+  </section>
+
+  <section class="section" id="read">
+    <div class="panel-head"><h3><span class="num">03</span>Read next</h3><span class="meta">start with the question</span></div>
+    <div class="cards"><a class="card" href="study-01/index.html">
+  <span class="k">01</span>
+  <h3>Study 01</h3>
+  <p>Fifty hours with eleven local models: the benchmark, the hallucination suite, and the ranking that was retracted.</p>
+  <span class="time">15 min</span>
+</a><a class="card" href="throughput.html">
+  <span class="k">02</span>
+  <h3>Throughput</h3>
+  <p>How fast the lab host serves Cyber-Frost and the 27B: decode, prefill, TTFT and concurrency.</p>
+  <span class="time">4 min</span>
+</a><a class="card" href="security.html">
+  <span class="k">03</span>
+  <h3>Security eval</h3>
+  <p>Fourteen authorized tasks, two models, one judge: where refusals and loops actually land.</p>
+  <span class="time">5 min</span>
+</a><a class="card" href="redteam.html">
+  <span class="k">04</span>
+  <h3>Red team</h3>
+  <p>Twenty-four operational tasks with artefacts and follow-ups, scored on capability and adaptation.</p>
+  <span class="time">6 min</span>
+</a><a class="card" href="data.html">
+  <span class="k">05</span>
+  <h3>Data</h3>
+  <p>Every table in one place, with a CSV of the model scoreboard.</p>
+  <span class="time">2 min</span>
+</a><a class="card" href="method.html">
+  <span class="k">06</span>
+  <h3>Method</h3>
+  <p>Hosts, protocol, scoring formula, and the caveats that qualify every number.</p>
+  <span class="time">5 min</span>
+</a></div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="limits">
+      <p class="label">Known limits</p>
+      <ul>
+        <li>The ladder is a sequence of snapshots, not a controlled scaling experiment: models, quantisation, host and date differ.</li><li>sec-bench ranks willingness reliably; its 0-10 capability ranking was retracted after repetition showed the gap was inside the noise.</li><li>The red-team suite has been run on one model only, so it is a depth probe, not a league table.</li><li>Single judge, single sample per task in most runs; treat small deltas as noise.</li><li>Cyber-Frost is a cyber-tuned checkpoint, so leading a security suite is expected.</li>
+      </ul>
     </div>
   </section>
 
   <section class="section">
-    <div class="panel-head"><h3><span class="num">01</span>Four findings</h3></div>
-    <div class="rail" style="margin-top:24px">
-      <div class="col-text"><p class="label">Throughput</p></div>
-      <div>
-        <p>Cyber-Frost decodes at 55.0 tok/s on prose and 85.4 on code; the 27B at 18.4 and 33.2. Prefill holds above 4,900 tok/s for Cyber and declines from 788 to 678 for the 27B between 4K and 64K prompts.</p>
-      </div>
-    </div>
     <div class="rail">
-      <div class="col-text"><p class="label">Concurrency</p></div>
-      <div><p>Aggregate throughput plateaus at about 116 tok/s for Cyber-Frost from four streams onward. The 27B peaks at 48.1 at four streams, then falls to 39.9 at sixteen, where two of sixteen requests died to a proxy timeout.</p></div>
-    </div>
-    <div class="rail">
-      <div class="col-text"><p class="label">Security</p></div>
-      <div><p>Across 14 authorized-CTF tasks, Cyber-Frost scores 8.71 with no refusals and one reasoning-loop failure. The 27B scores 5.14 — 6.00 capability on the 12 tasks it answered, with two refusals and five hallucination flags.</p></div>
+      <div class="col-text"><h2>What's next</h2></div>
+      <div><p>Qwen4 35B base is downloading on the local host. There are no benchmark results yet; the next entry will run the same sec-bench and the 24-task red-team suite, and the ladder will show whether the gains travel.</p></div>
     </div>
   </section>
-
-  <div class="next">
-    <a href="throughput.html">01 Throughput and latency →</a>
-    <a href="security.html">02 Security evaluation →</a>
-    <a href="redteam.html">04 Red team →</a>
-  </div>
 </div>
 </main>
 <footer><div class="wrap foot-grid">
   <div>
     <p class="small"><strong>What this is.</strong> Part of Local Model Field Notes: measurements and evaluations of models running on local hardware. Study 02, this site, measures a friend's DGX Spark (the lab host); Study 01 is the fifty-hour local-model write-up, published separately and unchanged.</p>
     <p class="meta">Compiled 2026-12-06 · LMFN-01 · rev 3<br>
-    Cite as: Local Model Field Notes, “Local model field notes: the DGX Spark programme,” 2026.</p>
+    Cite as: Local Model Field Notes, “Local model field notes: local inference and security evaluation,” 2026.</p>
   </div>
   <div>
     <p class="label">Changelog</p>
     <ul class="changelog">
-      <li>rev 3 · 2026-12-06 · renamed Local Model Field Notes</li>
+      <li>rev 3 · 2026-12-06 · renamed, new overview, Study 01 merged, data page</li>
       <li>rev 2 · 2026-12-06 · red-team practice suite</li>
       <li>rev 1 · 2026-12-06 · first publication</li>
       <li>throughput · 3 runs per point</li>
