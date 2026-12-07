@@ -131,6 +131,26 @@
   </section>
 
   <section class="section">
+    <div class="rail">
+      <div class="col-text">
+        <h2>Loop mitigation, tested</h2>
+        <p>The four tasks that looped in the suite were re-run four ways at a 1200-token cap. Thinking is the variable: thinking-off removed every loop; temperature changed nothing.</p>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>Setting</th><th class="num">Loops / runs</th><th class="num">Tokens</th><th class="num">Seconds</th></tr></thead>
+          <tbody>
+            <tr><td>thinking on, temp 0.2</td><td class="num"><strong>4 / 4</strong></td><td class="num">1200</td><td class="num">15.7</td></tr><tr><td>thinking off, temp 0.3</td><td class="num"><strong>0 / 4</strong></td><td class="num">1284</td><td class="num">16.8</td></tr><tr><td>thinking on, temp 0.3</td><td class="num"><strong>4 / 4</strong></td><td class="num">1200</td><td class="num">16.2</td></tr><tr><td>thinking off, temp 0.0</td><td class="num"><strong>0 / 4</strong></td><td class="num">1213</td><td class="num">15.3</td></tr>
+          </tbody>
+        </table>
+        <p class="meta" style="margin-top:10px">Triggers: A1, A3, L1, W3. First attempt only, no retry; a loop is empty content at the cap with reasoning tokens present.</p>
+        <div class="callout"><div class="label">Quality check</div><p>Thinking-off did not change scores on three controls: R3 10→10, C1 10→10, L2 7→7. The recommendation is thinking-off for command and adaptation turns, and a 1,200–1,500 token cap as a backstop.</p></div>
+        <p class="meta">Not available through this path: <code>presence_penalty</code> and <code>frequency_penalty</code> — the backend rejects them. <code>stop</code> is accepted. Thinking is controlled with <code>chat_template_kwargs.enable_thinking</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="callout note"><div class="label">Disclosure</div><p>The first execution of this suite did not pass the task artefacts to the model, so answers correctly said "no scan output came through" and scored near zero. That run is discarded. This page reports the corrected run only.</p></div>
   </section>
 
