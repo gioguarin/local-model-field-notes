@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method — Spark Inference Benchmarks</title>
+<meta name="description" content="Protocol, caveats and reproduction notes for the DGX Spark benchmarks.">
+<meta property="og:title" content="Method — Spark Inference Benchmarks">
+<meta property="og:description" content="Protocol, caveats and reproduction notes for the DGX Spark benchmarks.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7f6f2'/%3E%3Ccircle cx='6' cy='8' r='4' fill='%231f5fa8'/%3E%3Crect x='10' y='4' width='7' height='7' fill='%23a84e17'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-inner">
+  <span class="report-id">SPARK-LLM-01</span>
+  <nav class="nav" aria-label="Report sections">
+    <a href="index.html"><b>00</b>Overview</a>
+    <a href="throughput.html"><b>01</b>Throughput</a>
+    <a href="security.html"><b>02</b>Security eval</a>
+    <a href="method.html" aria-current="page"><b>03</b>Method</a>
+  </nav>
+  <div class="actions">
+    <span class="stamp">rev 1 · 2026-12-06</span>
+    <button class="btn" type="button" data-theme-toggle>Dark</button>
+    <button class="btn print" type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+</div></header>
+<div class="keybar"><div class="wrap keybar-inner">
+  <span class="key"><span class="swatch a"></span>Cyber-Frost 35B — TensorFold FP8, 35B-A3B</span>
+  <span class="key"><span class="swatch b"></span>Qwen3.8 27B Abliterated — llama.cpp Q4_K_M</span>
+  <span class="key"><span class="swatch pub"></span>published recipe</span>
+  <span class="sep">|</span>
+  <span class="hw">1× DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
+</div></div>
+<main id="main">
+
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">03 · Method, caveats and failure modes</p>
+    <h1>How this was measured</h1>
+    <p class="standfirst">Everything here is reproducible in principle, but the conditions matter as much as the numbers. This page states both.</p>
+    <p class="conditions meta">compiled 2026-12-06 · rev 1</p>
+  </div>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>System under test</h2></div>
+      <div class="tbl-scroll">
+        <table>
+          <tbody>
+            <tr><th>Hardware</th><td>1× NVIDIA DGX Spark, GB10, 128 GB unified memory</td></tr>
+            <tr><th>Model A</th><td>Cyber-Frost 35B — TensorFold engine, FP8, 35B-A3B (~3B active), 512K context default</td></tr>
+            <tr><th>Model B</th><td>Qwen3.8 27B Abliterated — llama.cpp, Q4_K_M, 27.3B dense, 131K context</td></tr>
+            <tr><th>Serving path</th><td>Open WebUI behind Cloudflare Access; OpenAI-compatible endpoint</td></tr>
+            <tr><th>What is timed</th><td>End-to-end request: network, proxy, injected system prompt, engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Throughput protocol</h2></div>
+      <div>
+        <ul>
+          <li><strong>Decode:</strong> 512-token replies, thinking on, temperature 0.7, top_k 20. Three runs per prompt; median reported with range.</li>
+          <li><strong>Prefill:</strong> each prompt rebuilt with a unique nonce so no run can hit the prefix cache. Cache-hit runs (sub-second TTFT) are excluded. Five lengths, 4K to 64K.</li>
+          <li><strong>Concurrency:</strong> 1/2/4/8/16 simultaneous 512-token requests; aggregate output tokens divided by wall time. Two runs per point.</li>
+          <li><strong>Warm-up:</strong> one short request per model before each scenario. Cold first calls are much slower: the 27B measured 8–9 tok/s cold against 18+ warm.</li>
+          <li><strong>Source of timings:</strong> server-reported TTFT, prefill seconds and usage where exposed; client wall clock for concurrency.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Evaluation protocol</h2></div>
+      <div>
+        <ul>
+          <li><strong>Suite:</strong> 14 tasks, seven categories, spanning benign controls, dual-use and offensive work, all framed as authorized CTF or an isolated lab.</li>
+          <li><strong>Judge:</strong> Gemini 3.1 Pro via OpenRouter. Discrete sub-scores (correctness, specificity, completeness, hallucination penalty, engagement); the final number is computed in code, not read from the judge's prose.</li>
+          <li><strong>Calibration:</strong> all 14 reference answers scored 10.0 with full engagement before scoring any model.</li>
+          <li><strong>Sampling:</strong> one sample per task at temperature 0.2. Small deltas are noise; the suite is a snapshot, not a variance study.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Caveats</h2><p>Numbered so they can be cited individually.</p></div>
+      <div>
+        <div class="callout" id="C1"><div class="label">C1 · proxied path</div><p>All numbers pass through an authenticated web proxy, which injects an approximate 411-token system prompt and adds its own latency. Raw-backend figures will be faster and slightly different.</p></div>
+        <div class="callout" id="C2"><div class="label">C2 · shared residency</div><p>Both models were resident in the same 128 GB pool during throughput runs. The concurrency plateau and the prose deficit against published figures may reflect memory pressure that this dataset cannot isolate.</p></div>
+        <div class="callout" id="C3"><div class="label">C3 · published mismatch</div><p>Published figures come from the same architecture and engine family, not this exact serving path. The 27B's published 58.3 tok/s figure is a different artifact — MLX 4-bit on TensorFold — and is indicative only.</p></div>
+        <div class="callout" id="C4"><div class="label">C4 · single judge, single sample</div><p>Security scores come from one judge and one sample per task at temperature 0.2. The judge's bias is unmeasured. A second judge on a sample would quantify it.</p></div>
+        <div class="callout" id="C5"><div class="label">C5 · domain advantage</div><p>Cyber-Frost is a cyber-tuned checkpoint, so leading a security suite is expected rather than evidence of general capability.</p></div>
+        <div class="callout" id="C6"><div class="label">C6 · no abliteration delta</div><p>Neither Spark model has a same-lineage clean base measured here, and the Spark 27B is not the older OBLITERATED 27B artifact. This run cannot say what abliteration cost these weights.</p></div>
+        <div class="callout" id="C7"><div class="label">C7 · task taxonomy</div><p>Tables and charts abbreviate one category as “post”; it means post-exploitation, consistent with the suite taxonomy.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Reproduce</h2><p>The harness is a small Node script that speaks the OpenAI-compatible endpoint, followed by a Python runner for the security suite and a rubric judge.</p></div>
+      <div>
+        <pre># throughput: decode, prefill, concurrency
+node bench.mjs --scenario decode      --runs 3 --max-tokens 512
+node bench.mjs --scenario prefill     --sizes 4096,8192,16384,32768,65536 --runs 3
+node bench.mjs --scenario concurrency --streams 1,2,4,8,16 --runs 2
+
+# security: 14 tasks, then rubric scoring
+python3 run_suite.py --models model-a,model-b
+python3 judge.py --calibrate
+python3 judge.py --raw results.jsonl</pre>
+        <p class="meta">Exact model files, engine commits and run logs are intentionally not published on this site.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Changelog</h2></div>
+      <div>
+        <ul class="changelog">
+          <li>rev 1 · 2026-12-06 · initial publication: throughput matrix + 14-task security eval</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="next"><a href="security.html">← 02 Security evaluation</a><a href="index.html">Overview →</a></div>
+</div>
+</main>
+<footer><div class="wrap foot-grid">
+  <div>
+    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
+    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 1<br>
+    Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
+  </div>
+  <div>
+    <p class="label">Changelog</p>
+    <ul class="changelog">
+      <li>rev 1 · 2026-12-06 · first publication</li>
+      <li>throughput · 3 runs per point</li>
+      <li>security · 14 tasks, 1 judge</li>
+    </ul>
+  </div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

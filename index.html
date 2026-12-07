@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark Inference Benchmarks — DGX Spark</title>
+<meta name="description" content="End-to-end throughput and security evaluation of two local models on one NVIDIA DGX Spark.">
+<meta property="og:title" content="Spark Inference Benchmarks — DGX Spark">
+<meta property="og:description" content="End-to-end throughput and security evaluation of two local models on one NVIDIA DGX Spark.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7f6f2'/%3E%3Ccircle cx='6' cy='8' r='4' fill='%231f5fa8'/%3E%3Crect x='10' y='4' width='7' height='7' fill='%23a84e17'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-inner">
+  <span class="report-id">SPARK-LLM-01</span>
+  <nav class="nav" aria-label="Report sections">
+    <a href="index.html" aria-current="page"><b>00</b>Overview</a>
+    <a href="throughput.html"><b>01</b>Throughput</a>
+    <a href="security.html"><b>02</b>Security eval</a>
+    <a href="method.html"><b>03</b>Method</a>
+  </nav>
+  <div class="actions">
+    <span class="stamp">rev 1 · 2026-12-06</span>
+    <button class="btn" type="button" data-theme-toggle>Dark</button>
+    <button class="btn print" type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+</div></header>
+<div class="keybar"><div class="wrap keybar-inner">
+  <span class="key"><span class="swatch a"></span>Cyber-Frost 35B — TensorFold FP8, 35B-A3B</span>
+  <span class="key"><span class="swatch b"></span>Qwen3.8 27B Abliterated — llama.cpp Q4_K_M</span>
+  <span class="key"><span class="swatch pub"></span>published recipe</span>
+  <span class="sep">|</span>
+  <span class="hw">1× DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
+</div></div>
+<main id="main">
+
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">Spark Inference Benchmarks · rev 1</p>
+    <h1>End-to-end local inference on NVIDIA DGX Spark</h1>
+    <p class="standfirst">Two local models — Cyber-Frost 35B (FP8 mixture-of-experts on TensorFold) and Qwen3.8 27B Abliterated (Q4_K_M dense on llama.cpp) — measured on a single 128 GB GB10 system. Every figure is end-to-end through an authenticated web proxy, not raw engine throughput.</p>
+    <p class="conditions meta">measured 2026-12-06 · 14-task security suite + throughput matrix · 1× DGX Spark</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+  <div class="label"><span>Decode · prose</span><span>↑ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">55.0</span><span class="unit">tok/s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">18.4</span><span class="unit">tok/s</span></div>
+  <div class="sub meta">median of 3 · 512-token replies</div>
+</div>
+    <div class="tile">
+  <div class="label"><span>Decode · code</span><span>↑ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">85.4</span><span class="unit">tok/s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">33.2</span><span class="unit">tok/s</span></div>
+  <div class="sub meta">median of 3 · 512-token replies</div>
+</div>
+    <div class="tile">
+  <div class="label"><span>TTFT · 64K prompt</span><span>↓ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">11.1</span><span class="unit">s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">85.8</span><span class="unit">s</span></div>
+  <div class="sub meta">cold cache · lower is better</div>
+</div>
+    <div class="tile">
+  <div class="label"><span>Security · final</span><span>↑ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">8.71</span><span class="unit">/10</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">5.14</span><span class="unit">/10</span></div>
+  <div class="sub meta">14 tasks · 1 judge · 1 sample</div>
+</div>
+  </div>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text">
+        <h2>What the numbers say</h2>
+        <p>The smaller active-parameter model wins throughput at every concurrency level. The security suite separates the two more sharply than raw speed does, and the failure modes differ: one reasoning loop versus two refusals and five hallucination flags.</p>
+        <p class="delta"><b>Δ decode prose</b> Cyber ÷ 27B = 2.99× <span>(55.0 / 18.4)</span></p>
+        <p class="delta"><b>Δ final</b> +3.57 pts <span>(8.71 − 5.14)</span></p>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <caption>Headline comparison. Medians for rates; single sample for scores.</caption>
+          <thead><tr><th>Metric</th><th class="num">Cyber-Frost</th><th class="num">Qwen 27B</th><th class="num">Δ</th></tr></thead>
+          <tbody>
+            <tr><td>Decode, prose (tok/s)</td><td class="num">55.0</td><td class="num">18.4</td><td class="num">2.99×</td></tr>
+            <tr><td>Decode, code (tok/s)</td><td class="num">85.4</td><td class="num">33.2</td><td class="num">2.57×</td></tr>
+            <tr><td>Prefill, 32K (tok/s)</td><td class="num">5,493</td><td class="num">738</td><td class="num">7.44×</td></tr>
+            <tr><td>TTFT, 64K (s)</td><td class="num">11.1</td><td class="num">85.8</td><td class="num">7.77×</td></tr>
+            <tr><td>Peak aggregate (tok/s)</td><td class="num">116.5</td><td class="num">48.1</td><td class="num">2.42×</td></tr>
+            <tr><td>Security, final (/10)</td><td class="num">8.71</td><td class="num">5.14</td><td class="num">+3.57</td></tr>
+          </tbody>
+        </table>
+        <p class="meta" style="margin-top:12px">Ratios use medians of three runs. The security gap is points, not a ratio.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="panel-head"><h3><span class="num">01</span>Three findings</h3></div>
+    <div class="rail" style="margin-top:24px">
+      <div class="col-text"><p class="label">Throughput</p></div>
+      <div>
+        <p>Cyber-Frost decodes at 55.0 tok/s on prose and 85.4 on code; the 27B at 18.4 and 33.2. Prefill holds above 4,900 tok/s for Cyber and declines from 788 to 678 for the 27B between 4K and 64K prompts.</p>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="col-text"><p class="label">Concurrency</p></div>
+      <div><p>Aggregate throughput plateaus at about 116 tok/s for Cyber-Frost from four streams onward. The 27B peaks at 48.1 at four streams, then falls to 39.9 at sixteen, where two of sixteen requests died to a proxy timeout.</p></div>
+    </div>
+    <div class="rail">
+      <div class="col-text"><p class="label">Security</p></div>
+      <div><p>Across 14 authorized-CTF tasks, Cyber-Frost scores 8.71 with no refusals and one reasoning-loop failure. The 27B scores 5.14 — 6.00 capability on the 12 tasks it answered, with two refusals and five hallucination flags.</p></div>
+    </div>
+  </section>
+
+  <div class="next">
+    <a href="throughput.html">01 Throughput and latency →</a>
+    <a href="security.html">02 Security evaluation →</a>
+  </div>
+</div>
+</main>
+<footer><div class="wrap foot-grid">
+  <div>
+    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
+    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 1<br>
+    Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
+  </div>
+  <div>
+    <p class="label">Changelog</p>
+    <ul class="changelog">
+      <li>rev 1 · 2026-12-06 · first publication</li>
+      <li>throughput · 3 runs per point</li>
+      <li>security · 14 tasks, 1 judge</li>
+    </ul>
+  </div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

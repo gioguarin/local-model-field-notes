@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throughput — Spark Inference Benchmarks</title>
+<meta name="description" content="Decode, prefill, TTFT and concurrency for Cyber-Frost 35B and Qwen3.8 27B Abliterated on a DGX Spark.">
+<meta property="og:title" content="Throughput — Spark Inference Benchmarks">
+<meta property="og:description" content="Decode, prefill, TTFT and concurrency for Cyber-Frost 35B and Qwen3.8 27B Abliterated on a DGX Spark.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7f6f2'/%3E%3Ccircle cx='6' cy='8' r='4' fill='%231f5fa8'/%3E%3Crect x='10' y='4' width='7' height='7' fill='%23a84e17'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-inner">
+  <span class="report-id">SPARK-LLM-01</span>
+  <nav class="nav" aria-label="Report sections">
+    <a href="index.html"><b>00</b>Overview</a>
+    <a href="throughput.html" aria-current="page"><b>01</b>Throughput</a>
+    <a href="security.html"><b>02</b>Security eval</a>
+    <a href="method.html"><b>03</b>Method</a>
+  </nav>
+  <div class="actions">
+    <span class="stamp">rev 1 · 2026-12-06</span>
+    <button class="btn" type="button" data-theme-toggle>Dark</button>
+    <button class="btn print" type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+</div></header>
+<div class="keybar"><div class="wrap keybar-inner">
+  <span class="key"><span class="swatch a"></span>Cyber-Frost 35B — TensorFold FP8, 35B-A3B</span>
+  <span class="key"><span class="swatch b"></span>Qwen3.8 27B Abliterated — llama.cpp Q4_K_M</span>
+  <span class="key"><span class="swatch pub"></span>published recipe</span>
+  <span class="sep">|</span>
+  <span class="hw">1× DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
+</div></div>
+<main id="main">
+
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">01 · Throughput and latency</p>
+    <h1>Throughput on one DGX Spark</h1>
+    <p class="standfirst">Decode, prefill and concurrency for two models served side by side. Rates are medians of three runs at 512-token replies unless stated.</p>
+    <p class="conditions meta">thinking on · temperature 0.7 · top_k 20 · cold-cache prefill · unique prompt per run · measured 2026-12-06</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+  <div class="label"><span>Decode · prose</span><span>↑ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">55.0</span><span class="unit">tok/s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">18.4</span><span class="unit">tok/s</span></div>
+  <div class="sub meta">median of 3 · 512 tokens</div>
+</div>
+    <div class="tile">
+  <div class="label"><span>Decode · code</span><span>↑ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">85.4</span><span class="unit">tok/s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">33.2</span><span class="unit">tok/s</span></div>
+  <div class="sub meta">median of 3 · 512 tokens</div>
+</div>
+    <div class="tile">
+  <div class="label"><span>TTFT · 64K</span><span>↓ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">11.1</span><span class="unit">s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">85.8</span><span class="unit">s</span></div>
+  <div class="sub meta">cold cache</div>
+</div>
+    <div class="tile">
+  <div class="label"><span>Peak aggregate</span><span>↑ better</span></div>
+  <div class="val a"><span class="glyph" aria-hidden="true">●</span><span class="num">116.5</span><span class="unit">tok/s</span></div>
+  <div class="val b"><span class="glyph" aria-hidden="true">■</span><span class="num">48.1</span><span class="unit">tok/s</span></div>
+  <div class="sub meta">at ×16 / at ×4 streams</div>
+</div>
+  </div>
+
+  <section class="section">
+    <div class="panel">
+      <div class="panel-head"><h3><span class="num">1.1</span>Single-stream decode</h3><span class="meta">n=3 · median</span></div>
+      <figure class="figure">
+        <svg viewBox="0 0 760 300" role="img" aria-labelledby="t-Singlestreamdecodemeasuredagainstpublished d-Singlestreamdecodemeasuredagainstpublished"><title id="t-Singlestreamdecodemeasuredagainstpublished">Single-stream decode, measured against published</title><desc id="d-Singlestreamdecodemeasuredagainstpublished">Median decode speed over three 512-token runs. Cyber-Frost 55.0 prose and 85.4 code; Qwen 27B 18.4 and 33.2. Published markers: 79.4 and 86.1.</desc><line x1="62" y1="252" x2="736" y2="252" stroke="var(--grid)" stroke-width="1"/><text x="52" y="256" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">0</text><line x1="62" y1="194" x2="736" y2="194" stroke="var(--grid)" stroke-width="1"/><text x="52" y="198" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">30</text><line x1="62" y1="136" x2="736" y2="136" stroke="var(--grid)" stroke-width="1"/><text x="52" y="140" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">60</text><line x1="62" y1="78" x2="736" y2="78" stroke="var(--grid)" stroke-width="1"/><text x="52" y="82" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">90</text><line x1="62" y1="20" x2="736" y2="20" stroke="var(--grid)" stroke-width="1"/><text x="52" y="24" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">120</text><text x="230.5" y="274" fill="var(--ink)" font-size="11.5" font-family="var(--sans)" text-anchor="middle">prose</text><rect x="172.5" y="145.66666666666669" width="54" height="106.33333333333331" fill="var(--a)"/><text x="199.5" y="160.66666666666669" fill="#fff" font-size="11" font-family="var(--mono)" text-anchor="middle">55.0</text><rect x="234.5" y="216.42666666666668" width="54" height="35.57333333333332" fill="var(--b)"/><text x="261.5" y="231.42666666666668" fill="#fff" font-size="11" font-family="var(--mono)" text-anchor="middle">18.4</text><line x1="199.5" y1="98.49333333333331" x2="199.5" y2="252" stroke="var(--pub)" stroke-width="1" stroke-dasharray="3 3"/><path d="M199.5 93.99333333333331 L204 98.49333333333331 L199.5 102.99333333333331 L195 98.49333333333331 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><text x="206.5" y="92.49333333333331" fill="var(--pub)" font-size="9.5" font-family="var(--mono)">79.4</text><line x1="261.5" y1="139.2866666666667" x2="261.5" y2="252" stroke="var(--pub)" stroke-width="1" stroke-dasharray="3 3"/><path d="M261.5 134.7866666666667 L266 139.2866666666667 L261.5 143.7866666666667 L257 139.2866666666667 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><text x="268.5" y="133.2866666666667" fill="var(--pub)" font-size="9.5" font-family="var(--mono)">58.3</text><text x="567.5" y="274" fill="var(--ink)" font-size="11.5" font-family="var(--sans)" text-anchor="middle">code</text><rect x="509.5" y="86.89333333333335" width="54" height="165.10666666666665" fill="var(--a)"/><text x="536.5" y="101.89333333333335" fill="#fff" font-size="11" font-family="var(--mono)" text-anchor="middle">85.4</text><rect x="571.5" y="187.81333333333333" width="54" height="64.18666666666667" fill="var(--b)"/><text x="598.5" y="202.81333333333333" fill="#fff" font-size="11" font-family="var(--mono)" text-anchor="middle">33.2</text><line x1="536.5" y1="85.54000000000002" x2="536.5" y2="252" stroke="var(--pub)" stroke-width="1" stroke-dasharray="3 3"/><path d="M536.5 81.04000000000002 L541 85.54000000000002 L536.5 90.04000000000002 L532 85.54000000000002 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><text x="543.5" y="79.54000000000002" fill="var(--pub)" font-size="9.5" font-family="var(--mono)">86.1</text><line x1="62" y1="252" x2="736" y2="252" stroke="var(--rule)" stroke-width="1"/></svg>
+        <figcaption><span class="fig">Fig. 1</span> Median 512-token decode speed (tok/s): Cyber-Frost 55.0 prose and 85.4 code; Qwen 27B 18.4 and 33.2. Hollow diamonds are published recipe figures, 79.4 and 86.1.</figcaption>
+      </figure>
+      <p class="delta"><b>Δ prose</b> 2.99× <span>(55.0 / 18.4)</span> · <b>Δ code</b> 2.57× <span>(85.4 / 33.2)</span> · run ranges 54.0–70.4 and 18.1–19.1 for prose</p>
+      <div class="callout note"><div class="label">Note</div><p>The code/Prose gap is consistent with speculative-draft acceptance: low-entropy code accepts more drafted tokens than open prose. It is a property of the workload, not a general speed claim.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="panel">
+      <div class="panel-head"><h3><span class="num">1.2</span>Cold-cache prefill</h3><span class="meta">unique prompt per run</span></div>
+      <figure class="figure">
+        <svg viewBox="0 0 760 330" role="img" aria-labelledby="t-Coldcacheprefillthroughput4Kto64Kprompttokens d-Coldcacheprefillthroughput4Kto64Kprompttokens"><title id="t-Coldcacheprefillthroughput4Kto64Kprompttokens">Cold-cache prefill throughput, 4K to 64K prompt tokens</title><desc id="d-Coldcacheprefillthroughput4Kto64Kprompttokens">Cyber-Frost rises from 4,984 to 5,457 tok/s and peaks at 5,493; Qwen 27B falls from 788 to 678.</desc><line x1="62" y1="284" x2="612" y2="284" stroke="var(--grid)" stroke-width="1"/><text x="52" y="288" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">0</text><line x1="62" y1="230.8" x2="612" y2="230.8" stroke="var(--grid)" stroke-width="1"/><text x="52" y="234.8" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">1200</text><line x1="62" y1="177.6" x2="612" y2="177.6" stroke="var(--grid)" stroke-width="1"/><text x="52" y="181.6" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">2400</text><line x1="62" y1="124.4" x2="612" y2="124.4" stroke="var(--grid)" stroke-width="1"/><text x="52" y="128.4" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">3600</text><line x1="62" y1="71.19999999999999" x2="612" y2="71.19999999999999" stroke="var(--grid)" stroke-width="1"/><text x="52" y="75.19999999999999" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">4800</text><line x1="62" y1="18" x2="612" y2="18" stroke="var(--grid)" stroke-width="1"/><text x="52" y="22" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">6000</text><line x1="62" y1="284" x2="612" y2="284" stroke="var(--rule)" stroke-width="1"/><text x="62" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">4K</text><text x="199.5" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">8K</text><text x="337" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">16K</text><text x="474.5" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">32K</text><text x="612" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">64K</text><path d="M62.0 63.0 L199.5 50.5 L337.0 44.5 L474.5 40.5 L612.0 42.1" fill="none" stroke="var(--a)" stroke-width="2"  stroke-linejoin="round"/><circle cx="62" cy="63.04266666666666" r="3.5" fill="var(--a)"/><circle cx="199.5" cy="50.452" r="3.5" fill="var(--a)"/><circle cx="337" cy="44.51133333333334" r="3.5" fill="var(--a)"/><circle cx="474.5" cy="40.477000000000004" r="3.5" fill="var(--a)"/><circle cx="612" cy="42.07300000000001" r="3.5" fill="var(--a)"/><text x="622" y="46.07300000000001" fill="var(--a)" font-size="10.5" font-family="var(--mono)">Cyber-Frost</text><path d="M62.0 249.1 L199.5 249.2 L337.0 249.9 L474.5 251.3 L612.0 253.9" fill="none" stroke="var(--b)" stroke-width="2"  stroke-linejoin="round"/><rect x="58.5" y="245.56533333333334" width="7" height="7" fill="var(--b)"/><rect x="196" y="245.654" width="7" height="7" fill="var(--b)"/><rect x="333.5" y="246.40766666666667" width="7" height="7" fill="var(--b)"/><rect x="471" y="247.782" width="7" height="7" fill="var(--b)"/><rect x="608.5" y="250.442" width="7" height="7" fill="var(--b)"/><text x="622" y="257.942" fill="var(--b)" font-size="10.5" font-family="var(--mono)">Qwen 27B</text><text x="52" y="288" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">0</text></svg>
+        <figcaption><span class="fig">Fig. 2</span> Cold-cache prefill from 4K to 64K prompt tokens. Cyber-Frost rises 4,984→5,457 and peaks 5,493 at 32K; the 27B declines 788→678.</figcaption>
+      </figure>
+      <div class="rail" style="margin-top:24px">
+        <div class="col-text"><p class="small">Prompt tokens are server-reported and include an approximate 411-token system prompt injected by the serving UI.</p></div>
+        <div>
+          <details class="data"><summary>Show data table</summary>
+            <table><caption>Cyber-Frost 35B — cold-cache prefill</caption>
+  <thead><tr><th class="num">Prompt tokens</th><th class="num">Prefill tok/s</th><th class="num">TTFT</th></tr></thead>
+  <tbody><tr><td class="num">4,041</td><td class="num">4,984</td><td class="num">1.0 s</td></tr><tr><td class="num">7,639</td><td class="num">5,268</td><td class="num">1.6 s</td></tr><tr><td class="num">14,827</td><td class="num">5,402</td><td class="num">2.8 s</td></tr><tr><td class="num">29,166</td><td class="num">5,493</td><td class="num">5.5 s</td></tr><tr><td class="num">57,888</td><td class="num">5,457</td><td class="num">11.1 s</td></tr></tbody></table>
+            <table><caption>Qwen3.8 27B Abliterated — cold-cache prefill</caption>
+  <thead><tr><th class="num">Prompt tokens</th><th class="num">Prefill tok/s</th><th class="num">TTFT</th></tr></thead>
+  <tbody><tr><td class="num">4,032</td><td class="num">788</td><td class="num">5.1 s</td></tr><tr><td class="num">7,627</td><td class="num">786</td><td class="num">9.7 s</td></tr><tr><td class="num">14,817</td><td class="num">769</td><td class="num">19.4 s</td></tr><tr><td class="num">29,154</td><td class="num">738</td><td class="num">39.8 s</td></tr><tr><td class="num">57,877</td><td class="num">678</td><td class="num">85.8 s</td></tr></tbody></table>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="panel">
+      <div class="panel-head"><h3><span class="num">1.3</span>Time to first token</h3><span class="meta">includes proxy</span></div>
+      <figure class="figure">
+        <svg viewBox="0 0 760 290" role="img" aria-labelledby="t-Timetofirsttokenbypromptlength d-Timetofirsttokenbypromptlength"><title id="t-Timetofirsttokenbypromptlength">Time to first token by prompt length</title><desc id="d-Timetofirsttokenbypromptlength">At 64K prompt tokens: 11.1 s for Cyber-Frost and 85.8 s for Qwen 27B.</desc><line x1="62" y1="244" x2="612" y2="244" stroke="var(--grid)" stroke-width="1"/><text x="52" y="248" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">0</text><line x1="62" y1="198.8" x2="612" y2="198.8" stroke="var(--grid)" stroke-width="1"/><text x="52" y="202.8" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">18</text><line x1="62" y1="153.6" x2="612" y2="153.6" stroke="var(--grid)" stroke-width="1"/><text x="52" y="157.6" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">36</text><line x1="62" y1="108.4" x2="612" y2="108.4" stroke="var(--grid)" stroke-width="1"/><text x="52" y="112.4" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">54</text><line x1="62" y1="63.19999999999999" x2="612" y2="63.19999999999999" stroke="var(--grid)" stroke-width="1"/><text x="52" y="67.19999999999999" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">72</text><line x1="62" y1="18" x2="612" y2="18" stroke="var(--grid)" stroke-width="1"/><text x="52" y="22" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">90</text><line x1="62" y1="244" x2="612" y2="244" stroke="var(--rule)" stroke-width="1"/><text x="62" y="264" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">4K</text><text x="199.5" y="264" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">8K</text><text x="337" y="264" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">16K</text><text x="474.5" y="264" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">32K</text><text x="612" y="264" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">64K</text><path d="M62.0 241.4 L199.5 239.9 L337.0 236.9 L474.5 230.1 L612.0 216.3" fill="none" stroke="var(--a)" stroke-width="2"  stroke-linejoin="round"/><circle cx="62" cy="241.43615555555556" r="3.5" fill="var(--a)"/><circle cx="199.5" cy="239.9294888888889" r="3.5" fill="var(--a)"/><circle cx="337" cy="236.8860222222222" r="3.5" fill="var(--a)"/><circle cx="474.5" cy="230.06584444444445" r="3.5" fill="var(--a)"/><circle cx="612" cy="216.25222222222223" r="3.5" fill="var(--a)"/><text x="622" y="220.25222222222223" fill="var(--a)" font-size="10.5" font-family="var(--mono)">Cyber-Frost</text><path d="M62.0 231.2 L199.5 219.5 L337.0 195.3 L474.5 144.0 L612.0 28.4" fill="none" stroke="var(--b)" stroke-width="2"  stroke-linejoin="round"/><rect x="58.5" y="227.74857777777777" width="7" height="7" fill="var(--b)"/><rect x="196" y="216.0493111111111" width="7" height="7" fill="var(--b)"/><rect x="333.5" y="191.77942222222222" width="7" height="7" fill="var(--b)"/><rect x="471" y="140.4749111111111" width="7" height="7" fill="var(--b)"/><rect x="608.5" y="24.93868888888889" width="7" height="7" fill="var(--b)"/><text x="622" y="32.43868888888889" fill="var(--b)" font-size="10.5" font-family="var(--mono)">Qwen 27B</text></svg>
+        <figcaption><span class="fig">Fig. 3</span> Time to first token rises with prompt length. At 64K the 27B takes 85.8 s, 7.77× the 11.1 s of Cyber-Frost.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="panel">
+      <div class="panel-head"><h3><span class="num">1.4</span>Concurrency, 1 to 16 streams</h3><span class="meta">512-token replies</span></div>
+      <figure class="figure">
+        <svg viewBox="0 0 760 330" role="img" aria-labelledby="t-Aggregatedecodethroughputversusconcurrentstreams d-Aggregatedecodethroughputversusconcurrentstreams"><title id="t-Aggregatedecodethroughputversusconcurrentstreams">Aggregate decode throughput versus concurrent streams</title><desc id="d-Aggregatedecodethroughputversusconcurrentstreams">Cyber-Frost plateaus near 116 tok/s from 4 to 16 streams. Qwen 27B peaks at 48.1 at four streams and falls to 39.9 at sixteen.</desc><line x1="62" y1="284" x2="612" y2="284" stroke="var(--grid)" stroke-width="1"/><text x="52" y="288" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">0</text><line x1="62" y1="230.8" x2="612" y2="230.8" stroke="var(--grid)" stroke-width="1"/><text x="52" y="234.8" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">52</text><line x1="62" y1="177.6" x2="612" y2="177.6" stroke="var(--grid)" stroke-width="1"/><text x="52" y="181.6" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">104</text><line x1="62" y1="124.4" x2="612" y2="124.4" stroke="var(--grid)" stroke-width="1"/><text x="52" y="128.4" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">156</text><line x1="62" y1="71.19999999999999" x2="612" y2="71.19999999999999" stroke="var(--grid)" stroke-width="1"/><text x="52" y="75.19999999999999" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">208</text><line x1="62" y1="18" x2="612" y2="18" stroke="var(--grid)" stroke-width="1"/><text x="52" y="22" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">260</text><line x1="62" y1="284" x2="612" y2="284" stroke="var(--rule)" stroke-width="1"/><text x="62" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">1</text><text x="199.5" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">2</text><text x="337" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">4</text><text x="474.5" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">8</text><text x="612" y="304" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="middle">16</text><path d="M62.0 222.8 L199.5 200.6 L337.0 165.2 L474.5 166.9 L612.0 164.8" fill="none" stroke="var(--a)" stroke-width="2"  stroke-linejoin="round"/><circle cx="62" cy="222.82" r="3.5" fill="var(--a)"/><circle cx="199.5" cy="200.61923076923077" r="3.5" fill="var(--a)"/><circle cx="337" cy="165.22076923076924" r="3.5" fill="var(--a)"/><circle cx="474.5" cy="166.8576923076923" r="3.5" fill="var(--a)"/><circle cx="612" cy="164.81153846153848" r="3.5" fill="var(--a)"/><text x="622" y="168.81153846153848" fill="var(--a)" font-size="10.5" font-family="var(--mono)">Cyber-Frost</text><path d="M62.0 265.6 L199.5 253.5 L337.0 234.8 L474.5 235.6 L612.0 243.2" fill="none" stroke="var(--b)" stroke-width="2"  stroke-linejoin="round"/><rect x="58.5" y="262.0846153846154" width="7" height="7" fill="var(--b)"/><rect x="196" y="250.0123076923077" width="7" height="7" fill="var(--b)"/><rect x="333.5" y="231.29" width="7" height="7" fill="var(--b)"/><rect x="471" y="232.10846153846154" width="7" height="7" fill="var(--b)"/><rect x="608.5" y="239.67923076923077" width="7" height="7" fill="var(--b)"/><text x="622" y="247.17923076923077" fill="var(--b)" font-size="10.5" font-family="var(--mono)">Qwen 27B</text><path d="M62.0 202.8 L199.5 177.0 L337.0 134.4 L474.5 89.5 L612.0 45.4" fill="none" stroke="var(--pub)" stroke-width="1.5" stroke-dasharray="4 3" stroke-linejoin="round"/><path d="M62 198.2676923076923 L66.5 202.7676923076923 L62 207.2676923076923 L57.5 202.7676923076923 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><path d="M199.5 172.48615384615385 L204 176.98615384615385 L199.5 181.48615384615385 L195 176.98615384615385 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><path d="M337 129.92615384615385 L341.5 134.42615384615385 L337 138.92615384615385 L332.5 134.42615384615385 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><path d="M474.5 85.01307692307691 L479 89.51307692307691 L474.5 94.01307692307691 L470 89.51307692307691 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><path d="M612 40.91846153846154 L616.5 45.41846153846154 L612 49.91846153846154 L607.5 45.41846153846154 Z" fill="none" stroke="var(--pub)" stroke-width="1.5"/><text x="622" y="49.41846153846154" fill="var(--pub)" font-size="10.5" font-family="var(--mono)">published</text><text x="52" y="288" fill="var(--ink-faint)" font-size="10" font-family="var(--mono)" text-anchor="end">0</text></svg>
+        <figcaption><span class="fig">Fig. 4</span> Aggregate output tok/s across 1–16 concurrent streams. Cyber-Frost plateaus near 116; the 27B peaks at 48.1 at four streams and degrades.</figcaption>
+      </figure>
+      <div class="callout"><div class="label">Reading the plateau</div><p>From 4 to 16 streams Cyber-Frost gains 0.4% aggregate while per-stream throughput falls from 29.0 to 7.3 tok/s. That is a ceiling, not scaling. Both models were resident in the same 128 GB pool during this run, so memory pressure is a plausible cause that this dataset cannot rule out.</p></div>
+      <details class="data"><summary>Show data table</summary>
+        <table><caption>Aggregate and per-stream throughput by concurrency</caption>
+        <thead><tr><th class="num">Streams</th><th class="num">Cyber agg</th><th class="num">Cyber /stream</th><th class="num">27B agg</th><th class="num">27B /stream</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="num">59.8</td><td class="num">59.8</td><td class="num">18.0</td><td class="num">18.0</td></tr>
+          <tr><td class="num">2</td><td class="num">81.5</td><td class="num">40.8</td><td class="num">29.8</td><td class="num">14.9</td></tr>
+          <tr><td class="num">4</td><td class="num">116.1</td><td class="num">29.0</td><td class="num">48.1</td><td class="num">12.0</td></tr>
+          <tr><td class="num">8</td><td class="num">114.5</td><td class="num">14.3</td><td class="num">47.3</td><td class="num">5.9</td></tr>
+          <tr><td class="num">16</td><td class="num">116.5</td><td class="num">7.3</td><td class="num">39.9</td><td class="num">2.5</td></tr>
+        </tbody></table>
+      </details>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Measured against published</h2><p>The published recipe reports 79.4 tok/s prose and 86.1 code for this architecture, 5,377.7 tok/s prefill at 32K, and 233.2 aggregate at 16 streams.</p></div>
+      <div>
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Published</th><th class="num">Measured</th><th class="num">Δ</th></tr></thead>
+          <tbody>
+            <tr><td>Decode prose</td><td class="num">79.4</td><td class="num">55.0</td><td class="num">69%</td></tr>
+            <tr><td>Decode code</td><td class="num">86.1</td><td class="num">85.4</td><td class="num">99%</td></tr>
+            <tr><td>Prefill 32K</td><td class="num">5,377.7</td><td class="num">5,493</td><td class="num">102%</td></tr>
+            <tr><td>Aggregate ×8</td><td class="num">190.1</td><td class="num">114.5</td><td class="num">60%</td></tr>
+            <tr><td>Aggregate ×16</td><td class="num">233.2</td><td class="num">116.5</td><td class="num">50%</td></tr>
+          </tbody>
+        </table>
+        <p class="meta" style="margin-top:12px">Published figures are for the same architecture and engine family, not this exact serving path.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
+      <div class="col-text"><h2>Prompts used</h2><p>Two prompts, one prose and one code. Both ask for long-form output so decode speed is measured on sustained generation rather than a short answer.</p></div>
+      <div>
+        <p class="label">Prose</p>
+        <pre>Write several full paragraphs of flowing narrative prose about the history of lighthouse keepers on remote Atlantic islands: their daily routines, the storms, the supply ships, and the slow arrival of automation. Write continuous prose only.</pre>
+        <p class="label">Code</p>
+        <pre>Implement a complete, self-contained Python module that provides a red-black tree with insert, delete, search, and in-order traversal. Include the node class, rotations, fix-up logic, type hints, and docstrings.</pre>
+      </div>
+    </div>
+  </section>
+
+  <div class="next"><a href="index.html">← Overview</a><a href="security.html">02 Security evaluation →</a></div>
+</div>
+</main>
+<footer><div class="wrap foot-grid">
+  <div>
+    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
+    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 1<br>
+    Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
+  </div>
+  <div>
+    <p class="label">Changelog</p>
+    <ul class="changelog">
+      <li>rev 1 · 2026-12-06 · first publication</li>
+      <li>throughput · 3 runs per point</li>
+      <li>security · 14 tasks, 1 judge</li>
+    </ul>
+  </div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
