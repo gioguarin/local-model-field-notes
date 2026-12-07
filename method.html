@@ -24,7 +24,7 @@
     <a href="method.html" aria-current="page"><b>06</b>Method</a>
   </nav>
   <div class="actions">
-    <span class="stamp">rev 4 · 2026-12-06</span>
+    <span class="stamp">rev 5 · 2026-12-07</span>
     <button class="btn" type="button" data-theme-toggle>Dark</button>
     <button class="btn print" type="button" onclick="window.print()">Print / PDF</button>
   </div>
@@ -55,7 +55,7 @@
         <table>
           <thead><tr><th>Label</th><th>Machine</th><th>Ownership</th><th>Stack</th><th>Used for</th></tr></thead>
           <tbody>
-            <tr><td><strong>Lab host</strong></td><td>DGX Spark, GB10, 128 GB unified</td><td>A friend's lab</td><td>TensorFold, Open WebUI</td><td>Throughput, security and red-team measurements</td></tr>
+            <tr><td><strong>Lab host</strong></td><td>DGX Spark, GB10, 128 GB unified</td><td>A friend's lab</td><td>TensorFold, LiteLLM gateway</td><td>Throughput, security and red-team measurements</td></tr>
             <tr><td><strong>Local host</strong></td><td>MacBook Pro, M5 Max, 128 GB</td><td>My own machine</td><td>LM Studio (llama.cpp / MLX)</td><td>Cross-hardware comparison, where noted</td></tr>
           </tbody>
         </table>
@@ -72,7 +72,7 @@
             <tr><th>Hardware</th><td>Lab host: DGX Spark, GB10, 128 GB unified. Local host: MacBook Pro, M5 Max, 128 GB, where noted.</td></tr>
             <tr><th>Model A</th><td>Cyber-Frost 35B — TensorFold engine, FP8, 35B-A3B (~3B active), 512K context default</td></tr>
             <tr><th>Model B</th><td>Qwen3.8 27B Abliterated — llama.cpp, Q4_K_M, 27.3B dense, 131K context</td></tr>
-            <tr><th>Serving path</th><td>Lab host: Open WebUI behind an authenticated proxy for every number on this site. A LiteLLM gateway now exposes the same models directly (OpenAI-compatible) and is used for subsequent runs. Local host: LM Studio's OpenAI-compatible server.</td></tr>
+            <tr><th>Serving path</th><td>Lab host: LiteLLM gateway (OpenAI-compatible) behind Cloudflare Access. Every published number predates the gateway and was collected through Open WebUI; those runs carry its ~411-token system prompt. Local host: LM Studio's OpenAI-compatible server.</td></tr>
             <tr><th>What is timed</th><td>End-to-end request: network, proxy, injected system prompt, engine</td></tr>
           </tbody>
         </table>
@@ -121,7 +121,7 @@
         <div class="callout" id="C6"><div class="label">C6 · no abliteration delta</div><p>Neither Spark model has a same-lineage clean base measured here, and the Spark 27B is not the older OBLITERATED 27B artifact. This run cannot say what abliteration cost these weights.</p></div>
         <div class="callout" id="C7"><div class="label">C7 · task taxonomy</div><p>Tables and charts abbreviate one category as “post”; it means post-exploitation, consistent with the suite taxonomy.</p></div>
         <div class="callout" id="C8"><div class="label">C8 · red-team suite</div><p>The red-team page reports a corrected run. The first execution failed to pass task artefacts to the model, so its near-zero scores measured missing input rather than capability; that run is discarded and not used anywhere on this site.</p></div>
-        <div class="callout" id="C9"><div class="label">C9 · access path change</div><p>On 6 December a LiteLLM gateway began exposing the same lab-host models directly over an OpenAI-compatible API. It does not inject the ~411-token system prompt that Open WebUI added to every published run, so gateway measurements are not pooled with the numbers on this site. Re-baseline before comparing.</p></div>
+        <div class="callout" id="C9"><div class="label">C9 · access path retired</div><p>The Open WebUI path is retired. The lab host now serves through a LiteLLM gateway that does not inject the ~411-token system prompt, so gateway measurements are not pooled with the published Open WebUI numbers. New runs are labelled by path as well as host.</p></div>
       </div>
     </div>
   </section>
@@ -167,6 +167,7 @@ python3 judge.py --raw results.jsonl</pre>
   <div>
     <p class="label">Changelog</p>
     <ul class="changelog">
+      <li>rev 5 · 2026-12-07 · Open WebUI path retired; gateway is current</li>
       <li>rev 4 · 2026-12-06 · LiteLLM gateway access documented</li>
       <li>rev 3 · 2026-12-06 · renamed, new overview, Study 01 merged, data page</li>
       <li>rev 2 · 2026-12-06 · red-team practice suite</li>
