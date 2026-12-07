@@ -32,7 +32,7 @@
   <span class="key"><span class="swatch b"></span>Qwen3.8 27B Abliterated — llama.cpp Q4_K_M</span>
   <span class="key"><span class="swatch pub"></span>published recipe</span>
   <span class="sep">|</span>
-  <span class="hw">1× DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
+  <span class="hw">Lab host · DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
 </div></div>
 <main id="main">
 
@@ -40,8 +40,8 @@
   <div class="page-head">
     <p class="kicker">Spark Inference Benchmarks · rev 1</p>
     <h1>End-to-end local inference on NVIDIA DGX Spark</h1>
-    <p class="standfirst">Two local models — Cyber-Frost 35B (FP8 mixture-of-experts on TensorFold) and Qwen3.8 27B Abliterated (Q4_K_M dense on llama.cpp) — measured on a single 128 GB GB10 system. Every figure is end-to-end through an authenticated web proxy, not raw engine throughput.</p>
-    <p class="conditions meta">measured 2026-12-06 · 14-task security suite + throughput matrix · 1× DGX Spark</p>
+    <p class="standfirst">Two local models — Cyber-Frost 35B (FP8 mixture-of-experts on TensorFold) and Qwen3.8 27B Abliterated (Q4_K_M dense on llama.cpp) — measured on the lab host, a DGX Spark with 128 GB of unified memory. Every figure is end-to-end through an authenticated web proxy, not raw engine throughput.</p>
+    <p class="conditions meta">measured 2026-12-06 · 14-task security suite + throughput matrix · 1× lab host (DGX Spark)</p>
   </div>
 
   <div class="tiles">
@@ -124,7 +124,7 @@
 </main>
 <footer><div class="wrap foot-grid">
   <div>
-    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
+    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation, measured on a friend's DGX Spark (the lab host) and, where noted, my own MacBook Pro (the local host). Figures are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
     <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 2<br>
     Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
   </div>

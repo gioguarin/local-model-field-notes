@@ -32,7 +32,7 @@
   <span class="key"><span class="swatch b"></span>Qwen3.8 27B Abliterated — llama.cpp Q4_K_M</span>
   <span class="key"><span class="swatch pub"></span>published recipe</span>
   <span class="sep">|</span>
-  <span class="hw">1× DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
+  <span class="hw">Lab host · DGX Spark GB10 · 128 GB unified · measured end-to-end</span>
 </div></div>
 <main id="main">
 
@@ -46,14 +46,32 @@
 
   <section class="section">
     <div class="rail">
+      <div class="col-text">
+        <h2>Hosts</h2>
+        <p>Two machines appear in this work. Results are labelled by host and never pooled across them: the same model on two hosts is a different measurement from two models on one host.</p>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Label</th><th>Machine</th><th>Ownership</th><th>Stack</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Lab host</strong></td><td>DGX Spark, GB10, 128 GB unified</td><td>A friend's lab</td><td>TensorFold, Open WebUI</td><td>Throughput, security and red-team measurements</td></tr>
+            <tr><td><strong>Local host</strong></td><td>MacBook Pro, M5 Max, 128 GB</td><td>My own machine</td><td>LM Studio (llama.cpp / MLX)</td><td>Cross-hardware comparison, where noted</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rail">
       <div class="col-text"><h2>System under test</h2></div>
       <div class="tbl-scroll">
         <table>
           <tbody>
-            <tr><th>Hardware</th><td>1× NVIDIA DGX Spark, GB10, 128 GB unified memory</td></tr>
+            <tr><th>Hardware</th><td>Lab host: DGX Spark, GB10, 128 GB unified. Local host: MacBook Pro, M5 Max, 128 GB, where noted.</td></tr>
             <tr><th>Model A</th><td>Cyber-Frost 35B — TensorFold engine, FP8, 35B-A3B (~3B active), 512K context default</td></tr>
             <tr><th>Model B</th><td>Qwen3.8 27B Abliterated — llama.cpp, Q4_K_M, 27.3B dense, 131K context</td></tr>
-            <tr><th>Serving path</th><td>Open WebUI behind Cloudflare Access; OpenAI-compatible endpoint</td></tr>
+            <tr><th>Serving path</th><td>Lab host: Open WebUI behind an authenticated proxy. Local host: LM Studio's OpenAI-compatible server.</td></tr>
             <tr><th>What is timed</th><td>End-to-end request: network, proxy, injected system prompt, engine</td></tr>
           </tbody>
         </table>
@@ -140,7 +158,7 @@ python3 judge.py --raw results.jsonl</pre>
 </main>
 <footer><div class="wrap foot-grid">
   <div>
-    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
+    <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation, measured on a friend's DGX Spark (the lab host) and, where noted, my own MacBook Pro (the local host). Figures are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
     <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 2<br>
     Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
   </div>
