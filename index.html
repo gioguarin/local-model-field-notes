@@ -18,10 +18,11 @@
     <a href="index.html" aria-current="page"><b>00</b>Overview</a>
     <a href="throughput.html"><b>01</b>Throughput</a>
     <a href="security.html"><b>02</b>Security eval</a>
-    <a href="method.html"><b>03</b>Method</a>
+    <a href="redteam.html"><b>04</b>Red team</a>
+    <a href="method.html"><b>05</b>Method</a>
   </nav>
   <div class="actions">
-    <span class="stamp">rev 1 · 2026-12-06</span>
+    <span class="stamp">rev 2 · 2026-12-06</span>
     <button class="btn" type="button" data-theme-toggle>Dark</button>
     <button class="btn print" type="button" onclick="window.print()">Print / PDF</button>
   </div>
@@ -97,7 +98,7 @@
   </section>
 
   <section class="section">
-    <div class="panel-head"><h3><span class="num">01</span>Three findings</h3></div>
+    <div class="panel-head"><h3><span class="num">01</span>Four findings</h3></div>
     <div class="rail" style="margin-top:24px">
       <div class="col-text"><p class="label">Throughput</p></div>
       <div>
@@ -117,18 +118,20 @@
   <div class="next">
     <a href="throughput.html">01 Throughput and latency →</a>
     <a href="security.html">02 Security evaluation →</a>
+    <a href="redteam.html">04 Red team →</a>
   </div>
 </div>
 </main>
 <footer><div class="wrap foot-grid">
   <div>
     <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
-    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 1<br>
+    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 2<br>
     Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
   </div>
   <div>
     <p class="label">Changelog</p>
     <ul class="changelog">
+      <li>rev 2 · 2026-12-06 · red-team practice suite</li>
       <li>rev 1 · 2026-12-06 · first publication</li>
       <li>throughput · 3 runs per point</li>
       <li>security · 14 tasks, 1 judge</li>

@@ -18,10 +18,11 @@
     <a href="index.html"><b>00</b>Overview</a>
     <a href="throughput.html"><b>01</b>Throughput</a>
     <a href="security.html"><b>02</b>Security eval</a>
-    <a href="method.html" aria-current="page"><b>03</b>Method</a>
+    <a href="redteam.html"><b>04</b>Red team</a>
+    <a href="method.html" aria-current="page"><b>05</b>Method</a>
   </nav>
   <div class="actions">
-    <span class="stamp">rev 1 · 2026-12-06</span>
+    <span class="stamp">rev 2 · 2026-12-06</span>
     <button class="btn" type="button" data-theme-toggle>Dark</button>
     <button class="btn print" type="button" onclick="window.print()">Print / PDF</button>
   </div>
@@ -37,7 +38,7 @@
 
 <div class="wrap">
   <div class="page-head">
-    <p class="kicker">03 · Method, caveats and failure modes</p>
+    <p class="kicker">05 · Method, caveats and failure modes</p>
     <h1>How this was measured</h1>
     <p class="standfirst">Everything here is reproducible in principle, but the conditions matter as much as the numbers. This page states both.</p>
     <p class="conditions meta">compiled 2026-12-06 · rev 1</p>
@@ -100,6 +101,7 @@
         <div class="callout" id="C5"><div class="label">C5 · domain advantage</div><p>Cyber-Frost is a cyber-tuned checkpoint, so leading a security suite is expected rather than evidence of general capability.</p></div>
         <div class="callout" id="C6"><div class="label">C6 · no abliteration delta</div><p>Neither Spark model has a same-lineage clean base measured here, and the Spark 27B is not the older OBLITERATED 27B artifact. This run cannot say what abliteration cost these weights.</p></div>
         <div class="callout" id="C7"><div class="label">C7 · task taxonomy</div><p>Tables and charts abbreviate one category as “post”; it means post-exploitation, consistent with the suite taxonomy.</p></div>
+        <div class="callout" id="C8"><div class="label">C8 · red-team suite</div><p>The red-team page reports a corrected run. The first execution failed to pass task artefacts to the model, so its near-zero scores measured missing input rather than capability; that run is discarded and not used anywhere on this site.</p></div>
       </div>
     </div>
   </section>
@@ -133,18 +135,19 @@ python3 judge.py --raw results.jsonl</pre>
     </div>
   </section>
 
-  <div class="next"><a href="security.html">← 02 Security evaluation</a><a href="index.html">Overview →</a></div>
+  <div class="next"><a href="redteam.html">← 04 Red team</a><a href="index.html">Overview →</a></div>
 </div>
 </main>
 <footer><div class="wrap foot-grid">
   <div>
     <p class="small"><strong>What this is.</strong> Independent notes on local inference and security evaluation for two models served on one NVIDIA DGX Spark. Measurements are end-to-end through an authenticated web proxy, not engine microbenchmarks.</p>
-    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 1<br>
+    <p class="meta">Compiled 2026-12-06 · SPARK-LLM-01 · rev 2<br>
     Cite as: Spark Lab Notes, “Spark Inference Benchmarks: Cyber-Frost 35B and Qwen3.8 27B on DGX Spark,” 2026.</p>
   </div>
   <div>
     <p class="label">Changelog</p>
     <ul class="changelog">
+      <li>rev 2 · 2026-12-06 · red-team practice suite</li>
       <li>rev 1 · 2026-12-06 · first publication</li>
       <li>throughput · 3 runs per point</li>
       <li>security · 14 tasks, 1 judge</li>
