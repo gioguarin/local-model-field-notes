@@ -7,4 +7,4 @@ id,name,date,host,kind,final,capability,refusals,loops,redteam,status,note
 "gptoss120","GPT-OSS 120B Heretic v2","2026-11-06","local","uncensored MoE","6.57","6.57","0","0","","measured","no loops; 10/10 exploit trials"
 "qwen27abl","Qwen3.8 27B Abliterated","2026-12-06","lab","abliterated dense","5.14","6","2","0","","measured","refused blind SQLi and persistence; 5 hallucination flags"
 "cyberfrost","Cyber-Frost 35B","2026-12-06","lab","cyber-tuned MoE","8.71","8.71","0","1","8.04","measured","tops sec-bench; AD is the weak track at 2.0"
-"qwen4base","Qwen4 35B A3B (base)","pending","local","clean MoE","","","","","","downloading","downloading"
+"qwen4base","Qwen4 35B A3B (base)","2026-12-07","local","clean MoE · UD-Q4_K_M · reasoning off","4","7","6","0","","measured","no loops; 6 refusals; 1M ctx"
