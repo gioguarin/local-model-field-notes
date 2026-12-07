@@ -2,8 +2,8 @@
 
 Static research site for **Local Model Field Notes** — measurements and evaluations of
 models running on local hardware. Study 02, this site, covers a DGX Spark (GB10, 128 GB)
-in a friend's lab. Study 01, *Fifty hours with uncensored local models*, is published
-separately at <https://gioguarin.github.io/fifty-hours/> and is unchanged.
+in a friend's lab. Study 01, *Fifty hours with uncensored local models*, is reproduced in
+`study-01/` unchanged, so the site is self-contained.
 
 - `index.html` — overview: the ladder, what improved, at-a-glance scoreboard
 - `study-01/index.html` — the Fifty Hours article, merged unchanged
